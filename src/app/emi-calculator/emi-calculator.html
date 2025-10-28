@@ -1,0 +1,88 @@
+<div class="emi-calculator-container">
+  <header>
+    <h2>EMI Calculator</h2>
+  </header>
+
+  <p class="user-greeting">Welcome, {{ currentUser?.name }}</p>
+
+  <form [formGroup]="calculatorForm" (ngSubmit)="calculateEmi()">
+
+    <div class="form-group">
+      <label for="loanType">Type of Loan:</label>
+      <select id="loanType" formControlName="loanType">
+        <option *ngFor="let loan of loanTypes" [value]="loan.name">{{ loan.name }} Loan</option>
+      </select>
+    </div>
+
+    <div class="loan-info-box" *ngIf="getCurrentLoanConstraints() as loan">
+      Interest: **{{ loan.interestRate }}%**.
+      Min Amount: **{{ loan.minAmount}}**.
+      Max Duration: **{{ loan.maxDuration }} years**.
+    </div>
+
+    <div class="form-group">
+      <label for="loanAmount">Loan Amount (INR):</label>
+      <input id="loanAmount" type="number" formControlName="loanAmount" placeholder="Enter amount">
+      <div *ngIf="calculatorForm.get('loanAmount')?.invalid && calculatorForm.get('loanAmount')?.touched"
+        class="error-msg">
+        <span *ngIf="calculatorForm.get('loanAmount')?.errors?.['required']">Loan Amount is required.</span>
+        <span *ngIf="calculatorForm.get('loanAmount')?.errors?.['min']">
+          Amount must be at least {{ getCurrentLoanConstraints()?.minAmount}}.
+        </span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="duration">Duration (Years):</label>
+      <input id="duration" type="number" formControlName="duration" placeholder="Enter duration">
+      <div *ngIf="calculatorForm.get('duration')?.invalid && calculatorForm.get('duration')?.touched" class="error-msg">
+        <span *ngIf="calculatorForm.get('duration')?.errors?.['required']">Duration is required.</span>
+        <span *ngIf="calculatorForm.get('duration')?.errors?.['min']">Duration must be at least 1 year.</span>
+        <span *ngIf="calculatorForm.get('duration')?.errors?.['max']">
+          Duration cannot exceed {{ getCurrentLoanConstraints()?.maxDuration }} years for {{
+          getCurrentLoanConstraints()?.name }} Loan.
+        </span>
+      </div>
+    </div>
+
+    <button type="submit" [disabled]="calculatorForm.invalid">Calculate EMI</button>
+
+  </form>
+
+  <div class="emi-result-box" *ngIf="emiResult !== null">
+    <h3 class="emi-value">EMI:<span style="color: blueviolet">{{ emiResult}} per month</span></h3>
+  </div>
+</div>
+<div>
+
+  <hr>
+  <section *ngIf="isAdmin">
+    <h2>Admin Dashboard:</h2>
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of userList">
+            <td>{{user.name}}</td>
+            <td>{{user.email}}</td>
+            <td>{{user.role}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section *ngIf="!isAdmin">
+    <h2>Employee Profile Details</h2>
+    <div>
+      <p><strong>Name:</strong>{{currentUser.name}}</p>
+      <p><strong>Email:</strong>{{currentUser.email}}</p>
+      <p><strong>Role:</strong>{{currentUser.role}}</p>
+    </div>
+
+  </section>
